@@ -62,7 +62,7 @@ def run_cfl_diagnostic() -> bool:
     return retval
 
 
-def run_hjb_optimization(theta_0: float):
+def run_optimization(theta_0: float):
     # Optimal policy grid: theta*(t, W)
     theta_star = np.zeros((N_t, N_w))
     # Value function grid: V(t, W)
@@ -184,7 +184,7 @@ def main():
 
     # Search for the optimized V and theta numerically
     # V represents the maximum expected utility
-    V, theta_star = run_hjb_optimization(theta_analytical)
+    V, theta_star = run_optimization(theta_analytical)
    
     # Note that with higher gamma, the expected utility is negative
     # This is not a minimization argmin is only used to find the 

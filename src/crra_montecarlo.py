@@ -272,7 +272,7 @@ def main():
         + np.array([-1.96, 1.96]) * mc_se_terminal_utility
     )
 
-    # Note that hjb runs backward and MC runs foreward
+    # Note that hjb runs backward and MC runs forward
     hjb_value_at_w0 = np.interp(w0, hjb_w_grid, hjb_value_at_t0)
     mc_to_hjb_value_error = mc_mean_terminal_utility - hjb_value_at_w0
     mc_to_hjb_value_error_ci = mc_confidence_interval - hjb_value_at_w0
@@ -288,9 +288,6 @@ def main():
     print(f"MC Mean: {mc_mean_terminal_utility:.6f}")
     print(f"MC Standard Error (paired): {mc_se_terminal_utility:.6f}")
     print(f"MC 95% CI: [{mc_confidence_interval[0]:.6f}, {mc_confidence_interval[1]:.6f}]")
-
-    #print(np.mean(hjb_value_at_t0))
-    #assert mc_confidence_interval[0] < np.mean(hjb_value_at_t0) < mc_confidence_interval[0]
  
     print(f"\nMC-HJB V(t=T,W) Confidence Interval:")
     print(f"- MC V(t=T,W): {mc_mean_terminal_utility:.6f} HJB V(t=0,W): {hjb_value_at_w0:.6f}")
