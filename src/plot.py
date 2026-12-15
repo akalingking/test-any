@@ -4,14 +4,14 @@ import matplotlib.pyplot as plt
 image_path = "./figures/"
 min_samples = 1000
 
-def mc_wealth_2d(N_m, mc_t_grid, wealth):
+def mc_wealth_2d(N_m, t_grid, wealth):
     sample_count = min(min_samples, N_m)
     _, ax = plt.subplots(1, 1, figsize=(5, 4))
     ax.set_title("CRRA Monte Carlo Wealth Paths", fontsize=8, fontweight="bold")
-    ax.plot(mc_t_grid, wealth[:sample_count].T, color="blue", alpha=0.12)
+    ax.plot(t_grid, wealth[:sample_count].T, color="blue", alpha=0.12)
     wealth_mean = np.mean(wealth, axis=0)
-    ax.plot(mc_t_grid, wealth_mean, color="red", linewidth=2.5, label="Mean wealth")
-    ax.scatter(mc_t_grid[-1], wealth_mean[-1], label=f"$W_\mu={wealth_mean[-1]:.3f}$ at $t=T$")
+    ax.plot(t_grid, wealth_mean, color="red", linewidth=2.5, label="Mean wealth")
+    ax.scatter(t_grid[-1], wealth_mean[-1], label=f"$W_\mu={wealth_mean[-1]:.3f}$ at $t=T$")
     ax.set_xlabel("Time $\\Delta t$", fontsize=7)
     ax.set_ylabel("Wealth", fontsize=7)
     ax.grid(True, alpha=0.3)
@@ -20,13 +20,13 @@ def mc_wealth_2d(N_m, mc_t_grid, wealth):
     plt.tight_layout()
     plt.savefig(image_path + "crra_mc_wealth_2d.png")
 
-def mc_theta_2d(N_m, mc_t_grid, theta, theta_analytical):
+def mc_theta_2d(N_m, t_grid, theta, theta_analytical):
     sample_count = min(min_samples, N_m)
     _, ax = plt.subplots(1, 1, figsize=(5, 4))
     ax.set_title(r"Monte Carlo Optimal Control $\theta^*$", fontsize=8, fontweight="bold")
-    ax.plot(mc_t_grid, theta[:sample_count].T * 100, \
+    ax.plot(t_grid, theta[:sample_count].T * 100, \
         color="purple", alpha=0.12)
-    ax.plot(mc_t_grid, np.mean(theta, axis=0) * 100, \
+    ax.plot(t_grid, np.mean(theta, axis=0) * 100, \
         color="red", linewidth=2.5, label="Mean Control Policy")
     ax.axhline(theta_analytical * 100, color="orange", \
         linestyle="--", linewidth=2, label=f"Analytical: {theta_analytical * 100:.2f}%")
