@@ -109,7 +109,7 @@ def run_mc_theta_star(N_m=5000, N_theta=300):
     print(f"- MC theta*: {theta_star:.6f}")
     print(f"- Standard Error: {opt_se:.6f}")
 
-    plot.plot_mc_theta_star_2d(theta_grid, utilities, theta_star, theta_analytical)
+    plot.mc_theta_star_2d(theta_grid, utilities, theta_star, theta_analytical)
 
     return theta_star
 
@@ -202,8 +202,8 @@ def run_mc_value(N_m, N_t, theta_mc_opt):
         f"100%={np.percentile(mc_wealth[:, -1], 100):.6f}"
     )
 
-    plot.plot_mc_wealth_2d(N_m, mc_t_grid, mc_wealth)
-    plot.plot_mc_theta_2d(N_m, mc_t_grid, mc_theta, theta_analytical)
+    plot.mc_wealth_2d(N_m, mc_t_grid, mc_wealth)
+    plot.mc_theta_2d(N_m, mc_t_grid, mc_theta, theta_analytical)
 
     return mc_utility, mc_wealth
 
