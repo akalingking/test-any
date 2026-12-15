@@ -29,7 +29,7 @@ The validation estimates the HJB $V(t=T, W)$ at $−0.955406$, with a $95$% conf
     <th style="text-align: center;">MonteCarlo - Optimal Policy</th>
   </tr>
   <tr>
-    <td><img src="./figures/crra_mc_wealth_paths.png" width="400" /></td>
-    <td><img src="./figures/crra_mc_control_paths.png" width="400" /></td>
+    <td><img src="./figures/crra_mc_wealth_2d.png" width="400" /></td>
+    <td><img src="./figures/crra_mc_theta_2d.png" width="400" /></td>
   </tr>
 </table>

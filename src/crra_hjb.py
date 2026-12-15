@@ -1,7 +1,6 @@
-import matplotlib.pyplot as plt
 import numpy as np
+import matplotlib.pyplot as plt
 from pathlib import Path
-#import warnings
 import util
 import plot
 
@@ -131,11 +130,6 @@ def run_optimization(theta_0: float):
 
 
 def main():
-    #-------------------------------------------
-    # Search for the optimal control using HJB
-    # Returns optimized V_t(t,W) and \theta^*()
-    #-------------------------------------------
-    
     assert util.run_cfl_diagnostic(w_grid, dw, dt, gamma, mu, sigma, r)
 
     #--------------------------------------------------------
@@ -159,10 +153,10 @@ def main():
     # index value closest to wealth=1.0 (least negative)
     mid_idx = np.argmin(np.abs(w_grid - 1.0))
     print(f"\nAt t=0, W={w_grid[mid_idx]:.2f}:")
-    print(f" -Analytical Optimal Share (theta*): {theta_analytical*100:.2f}%")
-    print(f" -Numerical Optimal Share (theta*):  {theta_star[0, mid_idx]*100:.2f}%")
-    print(f" -Analytical Value Function V(t=0, w): {V_analytical[mid_idx]:.6f}")
-    print(f" -Numerical Value Function V(t=0, w):  {V[0, mid_idx]:.6f}")
+    print(f"- Analytical Optimal Share (theta*): {theta_analytical*100:.2f}%")
+    print(f"- Numerical Optimal Share (theta*):  {theta_star[0, mid_idx]*100:.2f}%")
+    print(f"- Analytical Value Function V(t=0, w): {V_analytical[mid_idx]:.6f}")
+    print(f"- Numerical Value Function V(t=0, w):  {V[0, mid_idx]:.6f}")
     print("\n")
         
     plot.hjb_value_3d(t_grid, w_grid, V)
