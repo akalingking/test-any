@@ -56,7 +56,7 @@ def crra_utility(wealth, gamma):
 theta_analytical = (mu - r) / (gamma * sigma**2)
 
 # 2. Calculate analytical V(t=0, w0)
-# Time dependent multiplier (f0) in the closed form value 
+# Time-dependent multiplier (f0) in the closed-form value 
 # function evaluated at the start of trading horizon
 # f(t) = exp((1 - gamma) * (r + (mu - r)^2 / (2 * gamma * sigma^2)) * (T - t))
 # Growth rate under the optimal risky asset allocation
@@ -172,7 +172,7 @@ def run_mc_value(N_m, N_t, theta_mc_opt):
 
         theta[:, t + 1] = theta_current
 
-        # Calculate two MC bencmarks for sanity check
+        # Calculate two MC benchmarks for sanity check
         # Benchmark 1: Optimal fixed allocation at every step.
         fixed_wealth[:, t + 1] = fixed_wealth[:, t] * np.exp(
                 (r + theta_mc_opt * (mu - r)
@@ -246,7 +246,7 @@ def main():
     #------------------------------------------------------------------
 
     # Approximate V(t=T,W) from V(t=0,W) since 
-    # hjb runs backward and MC runs forward
+    # hjb runs backward, and MC runs forward
     # V(t=T, w0)
     hjb_value_at_w0 = np.interp(w0, hjb_w_grid, hjb_value_at_t0)
     mc_to_hjb_value_error = mean_terminal_utility - hjb_value_at_w0

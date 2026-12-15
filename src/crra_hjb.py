@@ -41,7 +41,7 @@ def run_optimization(theta_0: float):
         V_next = np.clip(V_next, -1e6, 1e6)
 
         # 1. The fixed policy does not vary because 
-        #    of deliverate use of exact derivatives.
+        #    of deliberate use of exact derivatives.
         # CRRA terminal utility has exact power-law derivatives.
         # These derivatives are more stable than repeated finite differences.
         #Vw_fwd = np.clip(w_grid ** (-gamma), -1e6, 1e6)
@@ -51,7 +51,7 @@ def run_optimization(theta_0: float):
         # 2. Numerical finite difference using state value V(t+1, w)
         # Calculate first and second derivatives of V from the next time
         # slice using finite differences. One-sided differences are used
-        # at the boundaries, otherwise central difference is used.
+        # at the boundaries; otherwise, central differences are used.
         Vw_fwd = np.empty(N_w)
         Vw_fwd[:-1] = (V_next[1:] - V_next[:-1]) / dw
         Vw_fwd[-1] = (V_next[-1] - V_next[-2]) / dw
@@ -148,8 +148,8 @@ def main():
     # V represents the maximum expected utility
     V, theta_star = run_optimization(theta_analytical)
    
-    # Note that higher gamma, the expected utility is negative
-    # This is not a minimization argmin is only used to find the 
+    # Note that for higher gamma, the expected utility is negative
+    # This is not a minimization; argmin is only used to find the 
     # index value closest to wealth=1.0 (least negative)
     mid_idx = np.argmin(np.abs(w_grid - 1.0))
     print(f"\nAt t=0, W={w_grid[mid_idx]:.2f}:")
