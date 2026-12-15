@@ -56,8 +56,8 @@ def crra_utility(wealth, gamma):
 theta_analytical = (mu - r) / (gamma * sigma**2)
 
 # 2. Calculate analytical V(t=0, w0)
-# Time dependent multiplier (f0) in the closed form Merton value function
-# evaluated at the start of trading horizon
+# Time dependent multiplier (f0) in the closed form value 
+# function evaluated at the start of trading horizon
 # f(t) = exp((1 - gamma) * (r + (mu - r)^2 / (2 * gamma * sigma^2)) * (T - t))
 # Growth rate under the optimal risky asset allocation
 growth_rate_adj = (1.0 - gamma) * (
@@ -118,7 +118,7 @@ def run_mc_value(N_m, N_t, theta_mc_opt):
     #-----------------------------------------------------
     # Monte Carlo: Approximate state value function, V(t,w)
     #-----------------------------------------------------
-    # Calculate initial theta at w0 from the optima
+    # Calculate initial theta at w0 from hjb_theta_star
     hjb_initial_theta = np.interp(w0, hjb_w_grid, hjb_theta_star[0, :])
     
     t_grid = np.linspace(0.0, T, N_t + 1)

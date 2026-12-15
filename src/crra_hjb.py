@@ -23,6 +23,7 @@ N_t = 3000    # Number of time steps
 dt = T / N_t  # Size of time step
 t_grid = np.linspace(0.0, T, N_t + 1)
 
+
 def run_optimization(theta_0: float):
     # Optimal policy grid: theta*(t, W)
     theta_star = np.zeros((N_t, N_w))
@@ -31,7 +32,7 @@ def run_optimization(theta_0: float):
     # Terminal Condition at t = T: U(W) = W^(1 - gamma) / (1 - gamma)
     V[-1, :] = (w_grid ** (1.0 - gamma)) / (1.0 - gamma)
 
-    # 4. Backward Induction Loop (t = T - dt down to 0)
+    # 4. HJB Finite Difference Backward Induction Loop (t = T - dt down to 0)
     for t in range(N_t - 1, -1, -1):
         # Replace non-finite values inherited from a previous step so
         # they cannot contaminate the current backward-induction calculation.
@@ -40,7 +41,8 @@ def run_optimization(theta_0: float):
         # Bound the value function to a practical finite range.
         V_next = np.clip(V_next, -1e6, 1e6)
 
-        # 1. Merton fixed policy does not vary because of deliverate use of exact derivatives.
+        # 1. The fixed policy does not vary because 
+        #    of deliverate use of exact derivatives.
         # CRRA terminal utility has exact power-law derivatives.
         # These derivatives are more stable than repeated finite differences.
         #Vw_fwd = np.clip(w_grid ** (-gamma), -1e6, 1e6)
@@ -50,7 +52,7 @@ def run_optimization(theta_0: float):
         # 2. Numerical finite difference using state value V(t+1, w)
         # Calculate first and second derivatives of V from the next time
         # slice using finite differences. One-sided differences are used
-        # at the wealth boundaries.
+        # at the boundaries, otherwise central difference is used.
         Vw_fwd = np.empty(N_w)
         Vw_fwd[:-1] = (V_next[1:] - V_next[:-1]) / dw
         Vw_fwd[-1] = (V_next[-1] - V_next[-2]) / dw
@@ -102,10 +104,10 @@ def run_optimization(theta_0: float):
         H = np.nan_to_num(H, nan=0.0, posinf=1e6, neginf=-1e6)
         H = np.clip(H, -1e6, 1e6)
 
-        # Ensure the explicit backward step always remains finite.
+        # Ensure the explicit backward step always remain finite.
         V[t, :] = np.clip(V_next + dt * H, -1e6, 1e6)
 
-    # Store the HJB result for validation
+    # Store HJB result for validation
     mid_idx = np.argmin(np.abs(w_grid - 1.0))
 
     # Save dataset
@@ -152,7 +154,7 @@ def main():
     # V represents the maximum expected utility
     V, theta_star = run_optimization(theta_analytical)
    
-    # Note that with higher gamma, the expected utility is negative
+    # Note that higher gamma, the expected utility is negative
     # This is not a minimization argmin is only used to find the 
     # index value closest to wealth=1.0 (least negative)
     mid_idx = np.argmin(np.abs(w_grid - 1.0))
