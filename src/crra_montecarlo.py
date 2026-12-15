@@ -120,7 +120,8 @@ def run_mc_value(N_m, N_t, theta_mc_opt):
     #-----------------------------------------------------
     # Calculate initial theta at w0 from the optima
     hjb_initial_theta = np.interp(w0, hjb_w_grid, hjb_theta_star[0, :])
-    mc_t_grid = np.linspace(0.0, T, N_t + 1)
+    
+    t_grid = np.linspace(0.0, T, N_t + 1)
     dt = T / N_t
     
     z_half_paths = np.random.standard_normal((N_t, N_m // 2))
@@ -128,11 +129,11 @@ def run_mc_value(N_m, N_t, theta_mc_opt):
 
     # Start at HJB theta_star and wealth at w0,
     # both taken from the HJB optimization
-    mc_wealth = np.full((N_m, N_t + 1), w0)
-    mc_theta = np.empty((N_m, N_t + 1))
+    wealth = np.full((N_m, N_t + 1), w0)
+    theta = np.empty((N_m, N_t + 1))
     # Set initial control to the HJB-optimal 
     # allocation at t=0 and w=w0.
-    mc_theta[:, 0] = hjb_initial_theta
+    theta[:, 0] = hjb_initial_theta
 
     #------------------------------------------------------------------------------------------------
     # Optional benchmark to compare terminal value 
@@ -150,26 +151,26 @@ def run_mc_value(N_m, N_t, theta_mc_opt):
         # simulation time. Cap that index at the final available policy row, 
         # since the saved policy grid may not include a row at the terminal time.
         time_index = min(
-            np.searchsorted(hjb_t_grid, mc_t_grid[t], side="right") - 1,
+            np.searchsorted(hjb_t_grid, t_grid[t], side="right") - 1,
             hjb_t_grid.size - 1,
         )
         
         # State-dependent control: each path uses the allocation associated
         # with its current wealth and corresponding HJB time slice.
-        mc_theta_current = np.interp(
-            mc_wealth[:, t], 
+        theta_current = np.interp(
+            wealth[:, t], 
             hjb_w_grid, 
             hjb_theta_star[time_index, :]
         )
 
         # Forward GBM update under the state-dependent HJB policy.
-        mc_wealth[:, t + 1] = mc_wealth[:, t] * np.exp(
-                (r + mc_theta_current * (mu - r)
-                - 0.5 * (mc_theta_current * sigma)**2) * dt
-                + mc_theta_current * sigma * np.sqrt(dt) * path_shocks[t]
+        wealth[:, t + 1] = wealth[:, t] * np.exp(
+                (r + theta_current * (mu - r)
+                - 0.5 * (theta_current * sigma)**2) * dt
+                + theta_current * sigma * np.sqrt(dt) * path_shocks[t]
             )
 
-        mc_theta[:, t + 1] = mc_theta_current
+        theta[:, t + 1] = theta_current
 
         # Calculate two MC bencmarks for sanity check
         # Benchmark 1: Optimal fixed allocation at every step.
@@ -184,37 +185,37 @@ def run_mc_value(N_m, N_t, theta_mc_opt):
                 (r - 0.5 * sigma**2 * 0.0) * dt
             )
     # Estimate: V(t,w) \approx U(W)
-    mc_utility = crra_utility(mc_wealth, gamma)
+    utility = crra_utility(wealth, gamma)
     # Benchmarks
     fixed_utility = crra_utility(fixed_wealth, gamma)
     rf_utility = crra_utility(rf_wealth, gamma)
 
     print("\nrun_mc_value:")
-    print(f"- MC V(t=T, W): {np.mean(mc_utility[:, -1]):.6f}")
+    print(f"- MC V(t=T, W): {np.mean(utility[:, -1]):.6f}")
     print(f"- Fixed-share V(t=T, W): {np.mean(fixed_utility[:, -1]):.6f}")
     print(f"- Risk-free V(t=T, W): {np.mean(rf_utility[:, -1]):.6f}")
     print(
         "- MC terminal wealth percentiles: "
-        f"0%={np.percentile(mc_wealth[:, -1], 0):.6f}, "
-        f"10%={np.percentile(mc_wealth[:, -1], 10):.6f}, "
-        f"50%={np.percentile(mc_wealth[:, -1], 50):.6f}, "
-        f"90%={np.percentile(mc_wealth[:, -1], 90):.6f}, "
-        f"100%={np.percentile(mc_wealth[:, -1], 100):.6f}"
+        f"0%={np.percentile(wealth[:, -1], 0):.6f}, "
+        f"10%={np.percentile(wealth[:, -1], 10):.6f}, "
+        f"50%={np.percentile(wealth[:, -1], 50):.6f}, "
+        f"90%={np.percentile(wealth[:, -1], 90):.6f}, "
+        f"100%={np.percentile(wealth[:, -1], 100):.6f}"
     )
 
-    plot.mc_wealth_2d(N_m, mc_t_grid, mc_wealth)
-    plot.mc_theta_2d(N_m, mc_t_grid, mc_theta, theta_analytical)
+    plot.mc_wealth_2d(N_m, t_grid, wealth)
+    plot.mc_theta_2d(N_m, t_grid, theta, theta_analytical)
 
-    return mc_utility, mc_wealth
+    return utility, wealth
 
 
 def main():
     np.random.seed(42)
 
-    # MC simulation parameters
-    N_m = 5000  # Montecarlo paths
-    N_t = 252*2  # Time steps
-    N_theta = 300
+    # MonteCarlo simulation parameters
+    N_m = 5000    # Paths
+    N_t = 252*2   # Time steps
+    N_theta = 300 # Number of discretized steps
 
     # Approximate theta*
     theta_star = run_mc_theta_star(N_m, N_theta)
