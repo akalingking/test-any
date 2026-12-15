@@ -25,7 +25,7 @@ def run_cfl_diagnostic() -> bool:
     # Run a Courant-Friedrichs-Lewy (CFL) diagnostic by estimating 
     # bounds for the corresponding explicit upwind/central advection-diffusion
     # stencil. Note that this is a grid-based diagnostic only, the HJB
-    # optimization uses analytic CRRA derivatives, not that spatial stencil.
+    # opt                                                                                                                                                       imization uses analytic CRRA derivatives, not that spatial stencil.
     retval = False
     Vw_cfl = np.clip(w_grid ** (-gamma), -1e6, 1e6)
     Vww_cfl = np.clip(-gamma * w_grid ** (-gamma - 1.0), -1e6, -1e-12)
@@ -158,8 +158,10 @@ def run_optimization(theta_0: float):
         w_grid=w_grid,
         t_grid=t_grid[:-1],
         theta_star=theta_star,
+        theta_star_at_w0=theta_star[0, mid_idx],
         value_at_t0=V[0, :],
     )
+    
     return (V, theta_star)
 
 
