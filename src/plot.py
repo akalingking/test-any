@@ -1,122 +1,58 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-image_path = "./figures/"
-min_samples = 1000
 
-def mc_wealth_2d(N_m, t_grid, wealth):
-    sample_count = min(min_samples, N_m)
-    _, ax = plt.subplots(1, 1, figsize=(5, 4))
-    ax.set_title("CRRA Monte Carlo Wealth Paths", fontsize=8, fontweight="bold")
-    ax.plot(t_grid, wealth[:sample_count].T, color="blue", alpha=0.12)
-    wealth_mean = np.mean(wealth, axis=0)
-    ax.plot(t_grid, wealth_mean, color="red", linewidth=2.5, label="Mean wealth")
-    ax.scatter(t_grid[-1], wealth_mean[-1], label=f"$W_\mu={wealth_mean[-1]:.3f}$ at $t=T$")
-    ax.set_xlabel("Time $\\Delta t$", fontsize=7)
-    ax.set_ylabel("Wealth", fontsize=7)
-    ax.grid(True, alpha=0.3)
-    ax.tick_params(axis='both', which='major', labelsize=6) 
-    ax.legend(loc="best", fontsize=6)
+def euler_lagrange(x_grid, y_grid, y_analytical, y_numerical, y0, y1):
+    plt.figure(figsize=(5, 4))
+    title="Euler Lagrange"
+    plt.plot(x_grid, y_grid, "--", color="gray", label="Straight Line")
+    plt.plot(x_grid, y_analytical, "-", lw=2.5, label="Analytical")
+    plt.plot(x_grid, y_numerical, "o", markersize=4, alpha=0.7, label="Numerical")
+    plt.scatter([0, 1], [y0, y1], color="black", zorder=5, label="Endpoints")
+    plt.tick_params(axis='both', which='major', labelsize=6) 
+    plt.title(title, fontsize=8, fontweight="bold")
+    plt.xlabel("$\Delta x$", fontsize=7)
+    plt.ylabel("$y(x)$", fontsize=7)
+    plt.legend(loc="best", fontsize=6)
+    plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig(image_path + "crra_mc_wealth_2d.png")
+    plt.savefig("./figures/example_" + title.lower().replace("\n", "_").replace(" ", "_") + ".png")
 
-def mc_theta_2d(N_m, t_grid, theta, theta_analytical):
-    sample_count = min(min_samples, N_m)
-    _, ax = plt.subplots(1, 1, figsize=(5, 4))
-    ax.set_title(r"Monte Carlo Optimal Control $\theta^*$", fontsize=8, fontweight="bold")
-    ax.plot(t_grid, theta[:sample_count].T * 100, \
-        color="purple", alpha=0.12)
-    ax.plot(t_grid, np.mean(theta, axis=0) * 100, \
-        color="red", linewidth=2.5, label="Mean Control Policy")
-    ax.axhline(theta_analytical * 100, color="orange", \
-        linestyle="--", linewidth=2, label=f"Analytical: {theta_analytical * 100:.2f}%")
-    ax.set_xlabel(r"Time $\Delta t$", fontsize=7)
-    ax.set_ylabel(r"Risky Allocation, $\theta$ (%)",fontsize=7)
-    ax.grid(True, alpha=0.3)
-    ax.tick_params(axis='both', which='major', labelsize=6) 
-    ax.legend(loc="best", fontsize=6)
+
+def montecarlo(x, y_paths, y0, y1):
+    # Display representative sampled curves around the numerical solution.
+    plt.figure(figsize=(5, 4))
+    title = "Montecarlo"
+    for y in y_paths:
+        plt.plot(x, y, color="lightblue", linestyle=":", alpha=0.12, linewidth=0.8)
+    mean_y = np.mean(y_paths, axis=0)
+    plt.plot(x, mean_y, color="red", linewidth=2.0, label="Mean sampled path")
+    plt.scatter([0, 1], [y0, y1], color="black", zorder=5, label="Fixed Endpoints")
+    plt.title(title, fontsize=8, fontweight="bold")
+    plt.xlabel("$\Delta x$", fontsize=7)
+    plt.ylabel("$y(x)$", fontsize=7)
+    plt.tick_params(axis="both", which="major", labelsize=6)
+    plt.legend(loc="best", fontsize=6)
+    plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig(image_path + "crra_mc_theta_2d.png")
+    plt.savefig("./figures/example_" + title.lower().replace(" ", "_") + ".png")
 
-def mc_theta_star_2d(theta_grid, utilities, theta_star, theta_analytical):
-    image_path = "./figures/"
-    _, ax = plt.subplots(1, 1, figsize=(5, 4))
-    ax.set_title(r"MonteCarlo Optimal Control, $\theta^*$", fontsize=8, fontweight="bold")
-    ax.plot(theta_grid, utilities, lw=2,\
-        label=r"MC $\theta^*$")
-    ax.axvline(theta_star, color="blue", linestyle="-",\
-        label=f"MC optimum: {theta_star * 100:.2f}%")
-    ax.axvline(theta_analytical, color="orange", \
-        linestyle="--", label=f"Analytical: {theta_analytical * 100:.2f}%")
-    ax.set_xlabel(r"$\Delta\,\theta$", fontsize=7)
-    ax.set_ylabel(r"$V(t=T, W)$", fontsize=7)
-    ax.grid(True, alpha=0.3)
-    ax.tick_params(axis='both', which='major', labelsize=6) 
-    ax.legend(loc="best", fontsize=6)
+
+def confidence_interval(diffs, mean_diff, ci_lower, ci_upper):
+    # Display the distribution of functional values relative to the numerical solution.
+    # We use difference instead of error here to be precise
+    plt.figure(figsize=(5, 4))
+    title = "Confidence Interval"
+    plt.hist(diffs, bins=30, color="lightblue", edgecolor="white")
+    plt.axvspan(ci_lower, ci_upper, color="orange", alpha=0.25, label="95% CI Mean Difference")
+    plt.axvline(mean_diff, color="darkorange", linewidth=1.5, label="Mean Difference")
+    plt.axvline(0, color="red", linestyle="--", linewidth=1.5,
+                label="Difference = 0")
+    plt.title(title, fontsize=8, fontweight="bold")
+    plt.xlabel(r" Difference: $J[y]_{MC}$ - $J[y]_{EL}$", fontsize=7)
+    plt.ylabel("Sampled Curves", fontsize=7)
+    plt.tick_params(axis="both", which="major", labelsize=6)
+    plt.legend(loc="best", fontsize=6)
+    plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig(image_path + "crra_mc_theta_star_2d.png")
-    #plt.show()
-
-
-#----------------------------------------------------------------
-def hjb_value_3d(t_grid, w_grid, V):
-    X, Y = np.meshgrid(w_grid, t_grid[:-1])
-    Z_a = V[:-1, :]
-    assert np.shape(X) == np.shape(Y) == np.shape(Z_a),\
-        "Meshgrid and value function shapes must match."    
-    fig = plt.figure(figsize=(5,4))
-    ax = fig.add_subplot(1, 1, 1, projection="3d")
-    _ = ax.plot_surface(X, Y, Z_a, cmap="viridis", edgecolor="none", alpha=0.95)
-    ax.set_title("CRRA Utility", fontsize=8, weight="bold", pad=10)
-    ax.set_xlabel("Wealth $\\Delta w$", fontsize=7)
-    ax.set_ylabel("Time $\\Delta t$", fontsize=7)
-    ax.set_zlabel("$V(t,w)$", fontsize=7, labelpad=-2)
-    ax.invert_xaxis()
-    ax.tick_params(axis='both', which='major', labelsize=6) 
-    ax.view_init(elev=30, azim=320)
-    plt.tight_layout()
-    plt.savefig(image_path + "crra_hjb_value_3d.png")
-
-def hjb_theta_star_3d(t_grid, w_grid, theta_star):
-    X, Y = np.meshgrid(w_grid, t_grid[:-1])
-    Z_a = theta_star[:, :]
-    assert np.shape(X) == np.shape(Y) == np.shape(Z_a), \
-        "Meshgrid and value function shapes must match."    
-    fig = plt.figure(figsize=(5,4))
-    ax = fig.add_subplot(1, 1, 1, projection="3d")
-    _ = ax.plot_surface(X, Y, Z_a, cmap="viridis", edgecolor="none", alpha=0.95)
-    ax.set_title("CRRA Utility", fontsize=8, weight="bold", pad=10)
-    ax.set_xlabel("Wealth $\\Delta w$", fontsize=7)
-    ax.set_ylabel("Time $\\Delta t$", fontsize=7)
-    ax.set_zlabel("$\\theta^*(t,w)$", fontsize=7, labelpad=-2)
-    ax.invert_xaxis()
-    ax.tick_params(axis='both', which='major', labelsize=6) 
-    ax.view_init(elev=30, azim=320)
-    plt.tight_layout()
-    plt.savefig(image_path + "crra_hjb_theta_3d.png")
-
-
-def hjb_value_2d(t_grid, N_w, V):
-    _, ax = plt.subplots(1, 1, figsize=(5,4))
-    for i in range(N_w):
-        ax.plot(t_grid, V[:, i])
-    ax.set_title(r"CRRA Value, $V(t,w)$", fontsize=8, weight="bold")
-    ax.set_xlabel(r"$\Delta t$", fontsize=7)
-    ax.set_ylabel(r"$V(t,w)$", fontsize=7)
-    ax.tick_params(axis='both', which='major', labelsize=6) 
-    ax.grid(":", alpha=0.5)
-    plt.tight_layout()
-    plt.savefig("./figures/crra_hjb_value_2d.png")
-
-
-def hjb_theta_star_2d(t_grid, N_w, theta_star):
-    _, ax = plt.subplots(1, 1, figsize=(5,4))
-    for i in range(N_w):
-        ax.plot(t_grid[:-1], theta_star[:, i])
-    ax.set_title(r"CRRA $\theta^*(t,w)$", fontsize=8, weight="bold")
-    ax.set_xlabel(r"$\Delta t$", fontsize=7)
-    ax.set_ylabel(r"$\theta^*(t,w)$", fontsize=7)
-    ax.tick_params(axis='both', which='major', labelsize=6) 
-    ax.grid(":", alpha=0.5)
-    plt.tight_layout()
-    plt.savefig("./figures/crra_hjb_theta_2d.png")
+    plt.savefig("./figures/example_" + title.lower().replace(" ", "_") + ".png")

@@ -1,3 +1,43 @@
-# Sandbox
+# Euler-Lagrange Equation
 
-## Test anything here
+The **Euler–Lagrange** equation is a second-order differential equation that finds the function where a given integral is stationary with small perturbations around the function that do not change the total value to first order. Since that differentiable function is stationary at the local extrema, it is useful for finding the maximum or minimum of a functional in optimization problems.
+
+Given the length $s$ of a curve where $x\in[a,b]$, find a real-valued function $y(x)$ that lies on a plane with the same interval $[a,b]$ such that $y(a)=c$ and $y(b)=d$ for which the path length along the curve is traced by $y$ is as small as possible.
+
+$$
+\begin{align*}
+s = \sqrt{dx^2 + dy^2}
+\end{align*}
+$$
+
+<div align="center">
+<table>
+  <tr>
+    <th style="text-align: center;">Euler-Lagrange</th>
+  <tr>
+    <td><img src="./src/figures/example_euler_lagrange.png" width="400" /></td>
+  </tr>
+</table>
+</div>
+
+<div align="center">
+<table>
+  <tr>
+    <th style="text-align: center;">Montecarlo</th>
+  </tr>
+  <tr>
+    <td><img src="./src/figures/example_montecarlo.png" width="400" /></td>
+  </tr>
+</table>
+</div>
+
+<div align="center">
+<table>
+  <tr>
+    <th style="text-align: center;">Comparison</th>
+  </tr>
+  <tr>
+    <td><img src="./src/figures/example_confidence_interval.png" width="400" /></td>
+  </tr>
+</table>
+</div>
