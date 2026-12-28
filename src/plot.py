@@ -23,8 +23,6 @@ def montecarlo(x, y_paths, y0, y1):
     # Display representative sampled curves around the numerical solution.
     plt.figure(figsize=(5, 4))
     title = "Montecarlo Simulation"
-    #for y in y_paths[:50]:
-    #    plt.plot(x, y, color="steelblue", alpha=0.12, linewidth=0.6)
     for y in y_paths:
         plt.plot(x, y, color="blue", linestyle=":", alpha=0.12, linewidth=0.8)
     mean_y = np.mean(y_paths, axis=0)
@@ -41,7 +39,7 @@ def montecarlo(x, y_paths, y0, y1):
 
 
 def confidence_interval(diffs, mean_diff, ci_lower, ci_upper):
-    # 8. Display the distribution of functional values relative to the numerical solution.
+    # Display the distribution of functional values relative to the numerical solution.
     # We use difference instead of error here to be precise
     plt.figure(figsize=(5, 4))
     title = "Montecarlo Confidence Interval"
