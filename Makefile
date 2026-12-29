@@ -9,7 +9,7 @@ help:
 	@printf "  clean     Remove generated Python cache files\n"
 
 run:
-	cd src && $(PYTHON) example_1.py
+	cd src && $(PYTHON) example.py
 
 notebook:
 	cd src && $(PYTHON) -m jupyter notebook euler_lagrange.ipynb

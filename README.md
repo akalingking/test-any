@@ -1,6 +1,4 @@
-# Sandbox - [Test anything here]
-
-## Euler-Lagrange Equation
+# Euler-Lagrange Equation
 
 The **Euler–Lagrange** equation is a second-order differential equation that finds the function where a given integral is stationary with small perturbations around the function that do not change the total value to first order. Since that differentiable function is stationary at the local extrema, it is useful for finding the maximum or minimum of a functional in optimization problems.
 
@@ -15,9 +13,9 @@ $$
 <div align="center">
 <table>
   <tr>
-    <th style="text-align: center;">Numerical Solution</th>
+    <th style="text-align: center;">Euler-Lagrange</th>
   <tr>
-    <td><img src="./src/figures/example_1_minimal_surface_path.png" width="400" /></td>
+    <td><img src="./src/figures/example_euler_lagrange.png" width="400" /></td>
   </tr>
 </table>
 </div>
@@ -25,10 +23,10 @@ $$
 <div align="center">
 <table>
   <tr>
-    <th style="text-align: center;">Montecarlo Simulation</th>
+    <th style="text-align: center;">Montecarlo</th>
   </tr>
   <tr>
-    <td><img src="./src/figures/example_1_montecarlo_simulation.png" width="400" /></td>
+    <td><img src="./src/figures/example_montecarlo.png" width="400" /></td>
   </tr>
 </table>
 </div>
@@ -36,10 +34,10 @@ $$
 <div align="center">
 <table>
   <tr>
-    <th style="text-align: center;">Confidence Interval</th>
+    <th style="text-align: center;">Comparison</th>
   </tr>
   <tr>
-    <td><img src="./src/figures/example_1_montecarlo_confidence_interval.png" width="400" /></td>
+    <td><img src="./src/figures/example_confidence_interval.png" width="400" /></td>
   </tr>
 </table>
 </div>

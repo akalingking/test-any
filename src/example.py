@@ -10,7 +10,7 @@ def lagrangian(y, dydx, dx):
     return np.sum(integrand) * dx
 
 
-def action_functional(y_interior, y_min, y_max, dx):
+def functional(y_interior, y_min, y_max, dx):
     # Approximate the action J[y] = int_a^b L(y, y') dx 
     # The optimizer only varies interior points,
     # the boundary values remain fixed.
@@ -41,7 +41,7 @@ def run_euler_lagrange(N_x, N_y, x_min, x_max, y_min, y_max):
     y_grid_interior = y_grid[1:-1]
 
     result = minimize(
-        action_functional, y_grid_interior, 
+        functional, y_grid_interior, 
         args=(y_min, y_max, dx), method="BFGS"
     )
     
@@ -54,9 +54,9 @@ def run_euler_lagrange(N_x, N_y, x_min, x_max, y_min, y_max):
 
     # Compare objective values, then visualize all three candidate curves.
     print("Euler-Lagrange Eq. J[y]")
-    print(f"- Analytical: {action_functional(y_analytical[1:-1], y_min, y_max, dx):.6f}")
-    print(f"- Numerical: {action_functional(result.x, y_min, y_max, dx):.6f}")
-    print(f"- Straight Line: {action_functional(y_grid[1:-1], y_min, y_max, dx):.6f}")
+    print(f"- Analytical: {functional(y_analytical[1:-1], y_min, y_max, dx):.6f}")
+    print(f"- Numerical: {functional(result.x, y_min, y_max, dx):.6f}")
+    print(f"- Straight Line: {functional(y_grid[1:-1], y_min, y_max, dx):.6f}")
 
     plot.euler_lagrange(x_grid, y_grid, y_analytical, y_numerical, y_min, y_max)
 
@@ -78,11 +78,11 @@ def run_montecarlo(N_m, x, y, y_min, y_max, dx, result):
     y_paths = y + perturbations
 
     trial_values = np.array([
-        action_functional(trial_path[1:-1], y_min, y_max, dx)
+        functional(trial_path[1:-1], y_min, y_max, dx)
         for trial_path in y_paths
     ])
 
-    numerical_value = action_functional(result.x, y_min, y_max, dx)
+    numerical_value = functional(result.x, y_min, y_max, dx)
     value_differences = trial_values - numerical_value
 
     lower_value_trials = np.count_nonzero(trial_values < numerical_value - 1e-10)
