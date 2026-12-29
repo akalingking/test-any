@@ -35,7 +35,7 @@ C\cosh\left(\frac{a-A}{C}\right)=c,
 C\cosh\left(\frac{b-A}{C}\right)=d.
 $$
 
-The implementation in [`src/example.py`](./src/example.py) uses midpoint values and finite differences to approximate this functional numerically, and `fsolve` to determine $C$ and $A$ from the endpoint conditions. The straight line in the plot is a comparison baseline, not the analytical minimizer for this surface-area problem.
+The implementation in uses midpoint values and finite differences to approximate this functional numerically, and `fsolve` to determine $C$ and $A$ from the endpoint conditions. The straight line in the plot is a comparison baseline, not the analytical minimizer for this surface-area problem.
 
 <div align="center">
 <table>
