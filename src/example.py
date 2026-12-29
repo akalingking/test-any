@@ -21,13 +21,13 @@ def functional(y_interior, y_min, y_max, dx):
     dydx = (y[1:] - y[:-1]) / dx
     return lagrangian(y_mid, dydx, dx)
 
-def boundary_conditions(params, y_min, y_max):
+def boundary_conditions(params, x_min, x_max, y_min, y_max):
     # Solve the Euler-Lagrange boundary-value equations for catenary parameters.
     C, A = params
     # Calculate the boundary endpoints of the curve held at both ends.
     return [
-        C * np.cosh(-A / C) - y_min, 
-        C * np.cosh((1 - A) / C) - y_max
+        C * np.cosh((x_min -A) / C) - y_min, 
+        C * np.cosh((x_max - A) / C) - y_max
     ]
 
 def run_euler_lagrange(N_x, N_y, x_min, x_max, y_min, y_max):
@@ -49,7 +49,7 @@ def run_euler_lagrange(N_x, N_y, x_min, x_max, y_min, y_max):
     
     # Solve analytical value
     # 0.8 and 0.2 are used as initial guesses for the boundary_conditions()
-    C, A = fsolve(boundary_conditions, [0.8, 0.2], args=(y_min, y_max))
+    C, A = fsolve(boundary_conditions, [0.8, 0.2], args=(x_min, x_max, y_min, y_max))
     y_analytical = C * np.cosh((x_grid - A) / C)
 
     # Compare objective values, then visualize all three candidate curves.
