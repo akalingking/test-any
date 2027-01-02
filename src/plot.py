@@ -1,58 +1,65 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-def euler_lagrange(x_grid, y_grid, y_analytical, y_numerical, y0, y1):
-    plt.figure(figsize=(5, 4))
-    title="Euler Lagrange"
-    plt.plot(x_grid, y_grid, "--", color="gray", label="Straight Line")
-    plt.plot(x_grid, y_analytical, "-", lw=2.5, label="Analytical")
-    plt.plot(x_grid, y_numerical, "o", markersize=4, alpha=0.7, label="Numerical")
-    plt.scatter([0, 1], [y0, y1], color="black", zorder=5, label="Endpoints")
-    plt.tick_params(axis='both', which='major', labelsize=6) 
-    plt.title(title, fontsize=8, fontweight="bold")
-    plt.xlabel("$\Delta x$", fontsize=7)
-    plt.ylabel("$y(x)$", fontsize=7)
-    plt.legend(loc="best", fontsize=6)
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("./figures/example_" + title.lower().replace("\n", "_").replace(" ", "_") + ".png")
+fig_path = "./figures/"
 
 
-def montecarlo(x, y_paths, y0, y1):
-    # Display representative sampled curves around the numerical solution.
-    plt.figure(figsize=(5, 4))
-    title = "Montecarlo"
-    for y in y_paths:
-        plt.plot(x, y, color="lightblue", linestyle=":", alpha=0.12, linewidth=0.8)
-    mean_y = np.mean(y_paths, axis=0)
-    plt.plot(x, mean_y, color="red", linewidth=2.0, label="Mean sampled path")
-    plt.scatter([0, 1], [y0, y1], color="black", zorder=5, label="Fixed Endpoints")
-    plt.title(title, fontsize=8, fontweight="bold")
-    plt.xlabel("$\Delta x$", fontsize=7)
-    plt.ylabel("$y(x)$", fontsize=7)
-    plt.tick_params(axis="both", which="major", labelsize=6)
-    plt.legend(loc="best", fontsize=6)
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("./figures/example_" + title.lower().replace(" ", "_") + ".png")
+def state_trajectory(t_grid, x, x_exact, x_T):
+    title = "Optimal State Trajectory"
+    fig, ax = plt.subplots(1, 1, figsize=(5, 4))
+    ax.plot(t_grid, x, label="Numerical PMP")
+    ax.plot(t_grid, x_exact, "--", label="Analytical")
+    ax.axhline(x_T, color="tab:red", linestyle="--", linewidth=1, label="Target")
+    ax.set_xlabel(r"$\Delta t$", fontsize=7)
+    ax.set_ylabel(r"$x^*(t)$", fontsize=7)
+    ax.set_title(title, fontsize=8, fontweight="bold")
+    ax.tick_params(axis='both', labelcolor="black", labelsize=6)
+    ax.grid(True, linestyle=":")
+    ax.legend(loc="best", fontsize=6)
+    fig.tight_layout()
+    plt.savefig(fig_path + title.replace(" ", "_").lower()+".png", dpi=300)
 
 
-def confidence_interval(diffs, mean_diff, ci_lower, ci_upper):
-    # Display the distribution of functional values relative to the numerical solution.
-    # We use difference instead of error here to be precise
-    plt.figure(figsize=(5, 4))
-    title = "Confidence Interval"
-    plt.hist(diffs, bins=30, color="lightblue", edgecolor="white")
-    plt.axvspan(ci_lower, ci_upper, color="orange", alpha=0.25, label="95% CI Mean Difference")
-    plt.axvline(mean_diff, color="darkorange", linewidth=1.5, label="Mean Difference")
-    plt.axvline(0, color="red", linestyle="--", linewidth=1.5,
-                label="Difference = 0")
-    plt.title(title, fontsize=8, fontweight="bold")
-    plt.xlabel(r" Difference: $J[y]_{MC}$ - $J[y]_{EL}$", fontsize=7)
-    plt.ylabel("Sampled Curves", fontsize=7)
-    plt.tick_params(axis="both", which="major", labelsize=6)
-    plt.legend(loc="best", fontsize=6)
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("./figures/example_" + title.lower().replace(" ", "_") + ".png")
+def costate_trajectory(t_grid, lam, lam_exact):
+    title = "CoState Trajectory"
+    fig, ax = plt.subplots(1, 1, figsize=(5, 4))
+    ax.plot(t_grid, lam, label="Numerical")
+    ax.plot(t_grid, lam_exact, "--", label="Analytical")
+    ax.set_xlabel(r"$\Delta t$", fontsize=7)
+    ax.set_ylabel(r"$\lambda^*(t)$", fontsize=7)
+    ax.set_title(title, fontsize=8, fontweight="bold")
+    ax.tick_params(axis='both', labelcolor="black", labelsize=6)
+    ax.grid(True, linestyle=":")
+    ax.legend(loc="best", fontsize=6)
+    fig.tight_layout()
+    plt.savefig(fig_path + title.replace(" ", "_").lower()+".png", dpi=300)
+
+
+def optimal_control(t_grid, u, u_exact):
+    title = "Optimal Control"
+    fig, ax = plt.subplots(1, 1, figsize=(5, 4))
+    ax.step(t_grid, u, where="post", label="Numerical")
+    ax.plot(t_grid, u_exact, "--", label="Analytical")
+    ax.set_xlabel(r"$\Delta t$", fontsize=7)
+    ax.set_ylabel(r"$u^*(t)$", fontsize=7)
+    ax.set_title(title, fontsize=8, fontweight="bold")
+    ax.tick_params(axis='both', labelcolor="black", labelsize=6)
+    ax.grid(True, linestyle=":")
+    ax.legend(loc="best", fontsize=6)
+    fig.tight_layout()
+    plt.savefig(fig_path + title.replace(" ", "_").lower()+".png", dpi=300)
+
+
+def running_cost(t_grid, J):
+    """ Accumulate the running cost and terminal cost on the same numerical grid."""
+    title = "Cumulative Cost"
+    fig, ax = plt.subplots(1, 1, figsize=(5, 4))
+    ax.plot(t_grid, J, label="Cumulative cost")
+    ax.set_xlabel(r"$\Delta t$", fontsize=7)
+    ax.set_ylabel(r"$\mathbb{J}[u]$", fontsize=7)
+    ax.set_title(title, fontsize=8, fontweight="bold")
+    ax.tick_params(axis='both', labelcolor="black", labelsize=6)
+    ax.grid(True, linestyle=":")
+    ax.legend(loc="best", fontsize=6)
+    fig.tight_layout()
+    plt.savefig(fig_path + title.replace(" ", "_").lower()+".png", dpi=300)

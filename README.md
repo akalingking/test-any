@@ -1,48 +1,115 @@
-# Euler-Lagrange Equation
+# Pontryagin's Maximum Principle
+Pontryagin's Maximum Principle (**PMP**) provides necessary conditions for determining an optimal control function $u^*(t)$ that maximizes or minimizes an objective functional subject to a system of differential equations.
 
-The **Euler–Lagrange** equation is a second-order differential equation that finds the function where a given integral is stationary with small perturbations around the function that do not change the total value to first order. Since that differentiable function is stationary at the local extrema, it is useful for finding the maximum or minimum of a functional in optimization problems.
+The central idea is to transform a constrained optimization problem into a system of differential equations involving:
 
-Given a real-valued function $y(x)$ on $[a,b]$, with $a<b$, fixed endpoint values $y(a)=c$ and $y(b)=d$, and $y(x)>0$ throughout the interval, find the curve that minimizes the area obtained by revolving it about the $x$-axis.
+1. The state variables.
+2. The adjoint (co-state) variables.
+3. The Hamiltonian function.
+4. The optimality condition for the control.
 
-The area element is
+PMP is derived from the calculus of variations using the Lagrange multiplier method.
 
-$$
-\begin{align*}
-dA &= 2\pi y(x)\sqrt{dx^2+dy^2} \\
-&= 2\pi y(x)\sqrt{1+y'(x)^2}\,dx.
-\end{align*}
-$$
+### The Optimal Control Problem
 
-The constant $2\pi$ does not affect the minimizer, so the variational problem is
-
-$$
-J[y]=\int_a^b y(x)\sqrt{1+y'(x)^2}\,dx,
-\qquad
-L(x,y,y')=y\sqrt{1+y'^2}.
-$$
-
-For this Lagrangian, the Euler–Lagrange equation has the catenary solution
+Consider a dynamical system:
 
 $$
-\boxed{y(x)=C\cosh\left(\frac{x-A}{C}\right)},
+\dot{x}(t)=f\big(t, x(t),u(t)\big)
 $$
 
-where $C$ and $A$ are determined by the endpoint conditions
+$$
+\begin{array}{lll}
+\text{where:}&&\\
+&x(t) \in\mathbb{R}^n &: \text{state vector}\\
+&u(t) \in\mathbb{R}^m &: \text{control vector}\\
+&f(\cdots) &: \text{system dynamics}\\
+&x(0)=x_0 &: \text{initial condition}\\
+\end{array}
+$$
+
+Solve the optimization problem as a minimization or maximization:
 
 $$
-C\cosh\left(\frac{a-A}{C}\right)=c,
-\qquad
-C\cosh\left(\frac{b-A}{C}\right)=d.
+J[u] = \Phi\big(x(T),T\big) + \int_0^T L\big(t, x(t),u(t) \big)\,dt
 $$
 
-The implementation in uses midpoint values and finite differences to approximate this functional numerically, and `fsolve` to determine $C$ and $A$ from the endpoint conditions. The straight line in the plot is a comparison baseline, not the analytical minimizer for this surface-area problem.
+$$
+\begin{array}{lll}
+\text{where:}&&\\
+&L(t,x,u) &: \text{running reward or cost}\\
+&\Phi(x(T),T) &: \text{terminal reward or cost}\\
+&T &: \text{terminal time}\\
+\end{array}
+$$
+
+For maximization, the optimization problem is:
+
+$$
+\max_{u}J[u]
+$$
+For minimization, replace the maximum by a minimum:
+
+$$
+\min_u J[u]
+$$
+
+$$
+\begin{array}{lll}
+\text{subject to:}&&\\
+&\dot{x}=f\big(t,x(t),u(t)\big) &: \text{rate of change of state trajectory}\\
+&x(t_0) = x_0 &: \text{initial condition}\\
+\end{array}
+$$
+
+The challenge is that the state trajectory, $x(t)$, depends on the control function $u(t)$.
+
+Consider an optimal control problem that moves a system's initial state from x(0)=10 to a target state x(T)=0, while minimizing the control effort. The objective is
+
+$$
+\min_u J[u] = \frac{1}{2} \int_0^T u(t)^2 dt
+$$
+
+$$
+\begin{array}{lll}
+\text{Subject to:}&&\\
+&\dot{x}(t)=u(t)&\\
+&x(0)=10&\\
+&x(T)=0&\\
+&T=5&
+\end{array}
+$$
+
+The Hamiltonian for the minimization is defined as $H(x,u,\lambda)=\frac{1}{2}u^2 + \lambda u$, where $\lambda(t)$ is the co-state variable.The state equation is $\dot{x}=\frac{\partial H}{\partial \lambda}$, therefore $\dot{x}=u$.
+
+Let the co-state equation as
+
+$$
+\dot{\lambda}= -\frac{\partial H}{\partial x}
+$$
+
+Since $H$ does not depend on $x$, $\dot{\lambda}=0$, therefore $\lambda$ is constant.
+
+The optimal condition
+
+$$
+\frac{\partial H}{\partial u}=0
+$$
+$$
+u + \lambda = 0
+$$
+$$
+u^* = -\lambda
+$$
+
+### Charts
 
 <div align="center">
 <table>
   <tr>
-    <th style="text-align: center;">Euler-Lagrange</th>
+    <th style="text-align: center;"></th>
   <tr>
-    <td><img src="./src/figures/example_euler_lagrange.png" width="400" /></td>
+    <td><img src="./src/figures/optimal_state_trajectory.png" width="400" /></td>
   </tr>
 </table>
 </div>
@@ -50,10 +117,10 @@ The implementation in uses midpoint values and finite differences to approximate
 <div align="center">
 <table>
   <tr>
-    <th style="text-align: center;">Montecarlo</th>
+    <th style="text-align: center;"></th>
   </tr>
   <tr>
-    <td><img src="./src/figures/example_montecarlo.png" width="400" /></td>
+    <td><img src="./src/figures/costate_trajectory.png" width="400" /></td>
   </tr>
 </table>
 </div>
@@ -61,10 +128,20 @@ The implementation in uses midpoint values and finite differences to approximate
 <div align="center">
 <table>
   <tr>
-    <th style="text-align: center;">Comparison</th>
+    <th style="text-align: center;"></th>
   </tr>
   <tr>
-    <td><img src="./src/figures/example_confidence_interval.png" width="400" /></td>
+    <td><img src="./src/figures/optimal_control.png" width="400" /></td>
+  </tr>
+</table>
+
+<div align="center">
+<table>
+  <tr>
+    <th style="text-align: center;"></th>
+  </tr>
+  <tr>
+    <td><img src="./src/figures/cumulative_running_cost.png" width="400" /></td>
   </tr>
 </table>
 </div>
