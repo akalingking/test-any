@@ -1,70 +1,35 @@
-# Euler-Lagrange Equation
+## Validating Hamilton-Jacobi-Bellman (HJB) Optimization
 
-The **Euler–Lagrange** equation is a second-order differential equation that finds the function where a given integral is stationary with small perturbations around the function that do not change the total value to first order. Since that differentiable function is stationary at the local extrema, it is useful for finding the maximum or minimum of a functional in optimization problems.
+The HJB starts with the terminal condition $V(T,w)=U(w)$, then works backward. At each earlier time, it calculates the best expected value of the next time step. Thus, $V(0,w_0)$ represents the expected terminal utility from the initial wealth ($w_0$) using the optimal control. It is a consistency check and not a full independent proof that the control function is optimal.
 
-Given a real-valued function $y(x)$ on $[a,b]$, with $a<b$, fixed endpoint values $y(a)=c$ and $y(b)=d$, and $y(x)>0$ throughout the interval, find the curve that minimizes the area obtained by revolving it about the $x$-axis.
+Monte Carlo starts at $w_0$ works forward using the HJB policy $\theta^*(t,w)$, and averages the resulting terminal utilities. In the Monte Carlo simulation, that policy is selected from the HJB grid at each simulated time and current wealth.
 
-The area element is
+1. Hamilton-Jacobi-Bellman: $V(0, w_0)$ — backward prediction
+2. Monte Carlo simulation : average $U(W_T)$ — forward estimate
+  
+Under the same model and optimal policy, these values should agree approximately. Differences may come from Monte Carlo sampling uncertainty and numerical approximation, including discretization. The confidence interval captures sampling uncertainty only; if the HJB value falls outside it, that indicates the difference is larger than sampling uncertainty alone.
 
-$$
-\begin{align*}
-dA &= 2\pi y(x)\sqrt{dx^2+dy^2} \\
-&= 2\pi y(x)\sqrt{1+y'(x)^2}\,dx.
-\end{align*}
-$$
+## Sample Result 
+The validation estimates the HJB $V(t=T, W)$ at $−0.955406$, with a $95$% confidence interval of $[−0.955697, −0.955116]$. The mean differed from the interpolated HJB/PDE value by $−0.000949$ ($95$% CI $[−0.001239, −0.000658]$), so that gap is larger than Monte Carlo sampling uncertainty alone. The MC mean closely matches the analytical value ($−0.955400$). The interval reflects simulation sampling uncertainty, not HJB discretization error.
 
-The constant $2\pi$ does not affect the minimizer, so the variational problem is
-
-$$
-J[y]=\int_a^b y(x)\sqrt{1+y'(x)^2}\,dx,
-\qquad
-L(x,y,y')=y\sqrt{1+y'^2}.
-$$
-
-For this Lagrangian, the Euler–Lagrange equation has the catenary solution
-
-$$
-\boxed{y(x)=C\cosh\left(\frac{x-A}{C}\right)},
-$$
-
-where $C$ and $A$ are determined by the endpoint conditions
-
-$$
-C\cosh\left(\frac{a-A}{C}\right)=c,
-\qquad
-C\cosh\left(\frac{b-A}{C}\right)=d.
-$$
-
-The implementation in uses midpoint values and finite differences to approximate this functional numerically, and `fsolve` to determine $C$ and $A$ from the endpoint conditions. The straight line in the plot is a comparison baseline, not the analytical minimizer for this surface-area problem.
-
-<div align="center">
 <table>
   <tr>
-    <th style="text-align: center;">Euler-Lagrange</th>
+    <th style="text-align: center;">HJB - Wealth Path</th>
+    <th style="text-align: center;">HJB - Optimal Policy</th>
+  </tr>
   <tr>
-    <td><img src="./src/figures/example_euler_lagrange.png" width="400" /></td>
+    <td><img src="./src/figures/crra_hjb_value_3d.png" width="400" /></td>
+    <td><img src="./src/figures/crra_hjb_theta_3d.png" width="400" /></td>
   </tr>
 </table>
-</div>
 
-<div align="center">
 <table>
   <tr>
-    <th style="text-align: center;">Montecarlo</th>
+    <th style="text-align: center;">MonteCarlo - Wealth Path</th>
+    <th style="text-align: center;">MonteCarlo - Optimal Policy</th>
   </tr>
   <tr>
-    <td><img src="./src/figures/example_montecarlo.png" width="400" /></td>
+    <td><img src="./src/figures/crra_mc_wealth_2d.png" width="400" /></td>
+    <td><img src="./src/figures/crra_mc_theta_2d.png" width="400" /></td>
   </tr>
 </table>
-</div>
-
-<div align="center">
-<table>
-  <tr>
-    <th style="text-align: center;">Comparison</th>
-  </tr>
-  <tr>
-    <td><img src="./src/figures/example_confidence_interval.png" width="400" /></td>
-  </tr>
-</table>
-</div>
